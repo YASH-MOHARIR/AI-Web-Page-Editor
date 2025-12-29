@@ -1,0 +1,2048 @@
+// ==========================================
+// VARIABLES
+// ==========================================
+$color-bg-primary: #1e1e1e;
+$color-bg-secondary: #252526;
+$color-bg-tertiary: #2d2d2d;
+$color-bg-hover: #3c3c3c;
+$color-bg-active: #37373d;
+
+$color-border: #3c3c3c;
+$color-border-light: #444;
+$color-border-focus: #0e639c;
+
+$color-text-primary: #ffffff;
+$color-text-secondary: #cccccc;
+$color-text-muted: #888888;
+$color-text-dim: #666666;
+
+$color-accent-blue: #0e639c;
+$color-accent-blue-hover: #1177bb;
+$color-accent-green: #4caf50;
+$color-accent-green-hover: #45a049;
+$color-accent-red: #f44336;
+$color-accent-red-light: #f48771;
+$color-accent-teal: #4ec9b0;
+$color-accent-orange: #ce9178;
+$color-accent-purple: #667eea;
+
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+$font-family-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+
+$header-height: 53px;
+$border-radius-sm: 4px;
+$border-radius-md: 6px;
+$border-radius-lg: 8px;
+$border-radius-xl: 12px;
+
+$transition-fast: 0.15s ease;
+$transition-normal: 0.2s ease;
+$transition-slow: 0.3s ease;
+
+// ==========================================
+// MIXINS
+// ==========================================
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin button-reset {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+@mixin glow-effect($color, $size: 20px) {
+  box-shadow: 
+    0 0 $size $color,
+    0 0 ($size * 2) rgba($color, 0.5),
+    0 0 ($size * 3) rgba($color, 0.3);
+}
+
+// ==========================================
+// BASE & RESET
+// ==========================================
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: $font-family-base;
+  background-color: $color-bg-primary;
+  color: $color-text-primary;
+}
+
+// ==========================================
+// APP CONTAINER
+// ==========================================
+.app {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  &.fullscreen-active {
+    .layout {
+      height: 100vh;
+    }
+  }
+
+  &.ai-mode-global {
+    // Global AI mode indicator
+  }
+}
+
+// ==========================================
+// HEADER
+// ==========================================
+.app-header {
+  @include flex-between;
+  padding: 12px 20px;
+  background-color: $color-bg-secondary;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+
+  h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: $color-text-primary;
+  }
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.history-buttons {
+  display: flex;
+  gap: 4px;
+  margin-right: 12px;
+}
+
+.icon-btn {
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  background-color: $color-bg-hover;
+  border: none;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all $transition-normal;
+
+  &:hover:not(:disabled) {
+    background-color: lighten($color-bg-hover, 5%);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+.ai-mode-btn {
+  padding: 8px 16px;
+  background-color: $color-accent-blue;
+  color: white;
+  border: none;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-accent-blue-hover;
+  }
+
+  &.active {
+    background-color: $color-accent-green;
+    animation: pulse-glow 2s infinite;
+  }
+}
+
+.fullscreen-btn {
+  @include flex-center;
+  width: 36px;
+  height: 36px;
+  background-color: $color-bg-hover;
+  border: none;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: 18px;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-accent-blue;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba($color-accent-green, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba($color-accent-green, 0.8);
+  }
+}
+
+// ==========================================
+// LAYOUT
+// ==========================================
+.layout {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  height: calc(100vh - $header-height);
+
+  &.fullscreen-mode {
+    height: 100vh;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
+
+.divider {
+  width: 4px;
+  background-color: $color-border;
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background-color $transition-fast;
+
+  &:hover {
+    background-color: $color-accent-blue;
+  }
+}
+
+.panel-header {
+  @include flex-between;
+  padding: 8px 16px;
+  background-color: $color-bg-tertiary;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: $color-text-secondary;
+}
+
+.panel-content {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  position: relative;
+}
+
+// ==========================================
+// FILE PANEL
+// ==========================================
+.file-panel {
+  width: 220px;
+  min-width: 180px;
+  max-width: 300px;
+  background-color: $color-bg-secondary;
+  flex-shrink: 0;
+}
+
+.editor-panel {
+  flex: 1;
+  min-width: 250px;
+}
+
+.preview-panel {
+  flex: 1;
+  min-width: 250px;
+
+  &.fullscreen {
+    flex: 1;
+    width: 100%;
+  }
+}
+
+// ==========================================
+// FILE TREE
+// ==========================================
+.file-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &-header {
+    @include flex-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-text-secondary;
+  }
+
+  &-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  &-btn {
+    @include flex-center;
+    @include button-reset;
+    width: 24px;
+    height: 24px;
+    border-radius: $border-radius-sm;
+    font-size: 16px;
+    color: $color-text-secondary;
+    transition: all $transition-normal;
+
+    &:hover {
+      background-color: $color-bg-hover;
+    }
+  }
+
+  &-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  &-upload {
+    padding: 12px;
+    border-top: 1px solid $color-border;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 16px;
+  cursor: pointer;
+  transition: background-color $transition-fast;
+  position: relative;
+
+  &:hover {
+    background-color: #2a2d2e;
+
+    .file-delete-btn {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background-color: $color-bg-active;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background-color: $color-accent-blue;
+    }
+  }
+
+  &-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    overflow: hidden;
+  }
+}
+
+.file-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.file-name {
+  font-size: 13px;
+  color: $color-text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-delete-btn {
+  @include flex-center;
+  @include button-reset;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  color: $color-text-muted;
+  border-radius: $border-radius-sm;
+  font-size: 16px;
+  transition: all $transition-fast;
+  flex-shrink: 0;
+
+  &:hover {
+    background-color: $color-accent-red;
+    color: white;
+  }
+}
+
+// New file form
+.new-file-form {
+  padding: 8px 16px;
+  border-top: 1px solid $color-border;
+}
+
+.new-file-input {
+  width: 100%;
+  padding: 8px 10px;
+  background-color: $color-bg-hover;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-sm;
+  color: $color-text-primary;
+  font-size: 13px;
+  margin-bottom: 8px;
+
+  &:focus {
+    outline: none;
+    border-color: $color-border-focus;
+  }
+}
+
+.new-file-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.new-file-btn-save,
+.new-file-btn-cancel {
+  flex: 1;
+  padding: 6px 12px;
+  border-radius: $border-radius-sm;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.new-file-btn-save {
+  background-color: $color-accent-blue;
+  color: white;
+  border: none;
+
+  &:hover {
+    background-color: $color-accent-blue-hover;
+  }
+}
+
+.new-file-btn-cancel {
+  background-color: transparent;
+  color: $color-text-muted;
+  border: 1px solid $color-border-light;
+
+  &:hover {
+    background-color: $color-bg-hover;
+  }
+}
+
+// Rename form
+.rename-form {
+  flex: 1;
+}
+
+.rename-input {
+  width: 100%;
+  padding: 4px 8px;
+  background-color: $color-bg-hover;
+  border: 1px solid $color-accent-blue;
+  border-radius: $border-radius-sm;
+  color: $color-text-primary;
+  font-size: 13px;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// Upload buttons
+.upload-btn {
+  @include flex-center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: $color-bg-hover;
+  color: $color-text-secondary;
+  border: 1px dashed $color-border-light;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: lighten($color-bg-hover, 5%);
+    border-color: $color-accent-blue;
+  }
+}
+
+.reset-btn {
+  @include flex-center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: transparent;
+  color: $color-text-muted;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-bg-hover;
+    color: $color-text-secondary;
+  }
+}
+
+// ==========================================
+// PREVIEW
+// ==========================================
+.preview-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+
+  &.ai-mode-active {
+    .ai-mode-border-effect {
+      opacity: 1;
+    }
+  }
+
+  &.fullscreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+  }
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background-color: #ffffff;
+  display: block;
+}
+
+.ai-mode-border-effect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity $transition-normal;
+  border: 3px solid $color-accent-blue;
+  box-shadow: 
+    inset 0 0 30px rgba($color-accent-blue, 0.2),
+    0 0 15px rgba($color-accent-blue, 0.3);
+  animation: border-pulse 2s infinite;
+}
+
+@keyframes border-pulse {
+  0%, 100% {
+    border-color: $color-accent-blue;
+    box-shadow: 
+      inset 0 0 30px rgba($color-accent-blue, 0.2),
+      0 0 15px rgba($color-accent-blue, 0.3);
+  }
+  50% {
+    border-color: $color-accent-teal;
+    box-shadow: 
+      inset 0 0 40px rgba($color-accent-teal, 0.3),
+      0 0 25px rgba($color-accent-teal, 0.4);
+  }
+}
+
+// ==========================================
+// FLOATING CONTROL
+// ==========================================
+.floating-control {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background-color: rgba($color-bg-tertiary, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: $border-radius-xl;
+  border: 1px solid $color-border-light;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  cursor: move;
+  user-select: none;
+  transition: box-shadow $transition-normal;
+
+  &:hover {
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+  }
+
+  &.dragging {
+    opacity: 0.9;
+    cursor: grabbing;
+  }
+
+  &.expanded {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 12px;
+
+    .floating-handle {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+  }
+}
+
+.floating-handle {
+  color: $color-text-muted;
+  font-size: 12px;
+  letter-spacing: -2px;
+  cursor: grab;
+  padding: 0 4px;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.floating-btn {
+  @include flex-center;
+  @include button-reset;
+  width: 36px;
+  height: 36px;
+  border-radius: $border-radius-lg;
+  font-size: 18px;
+  transition: all $transition-normal;
+  background-color: $color-bg-hover;
+
+  &:hover {
+    background-color: lighten($color-bg-hover, 10%);
+    transform: scale(1.05);
+  }
+
+  &.ai-toggle {
+    &.active {
+      background-color: rgba($color-accent-green, 0.2);
+      @include glow-effect($color-accent-green, 5px);
+    }
+  }
+
+  &.fullscreen-toggle {
+    &:hover {
+      background-color: $color-accent-blue;
+    }
+  }
+
+  &.expand-toggle {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+}
+
+.floating-expanded-content {
+  width: 180px;
+}
+
+.floating-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: $color-text-muted;
+
+  &.active {
+    background-color: $color-accent-green;
+    @include glow-effect($color-accent-green, 3px);
+  }
+}
+
+.floating-hint {
+  font-size: 11px;
+  color: $color-text-muted;
+  margin-top: 4px;
+}
+
+// ==========================================
+// AI MODE INDICATOR
+// ==========================================
+.ai-mode-indicator {
+  font-size: 12px;
+  color: $color-accent-green;
+  margin-left: 12px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+// ==========================================
+// LINE HIGHLIGHTING
+// ==========================================
+.highlighted-line {
+  background-color: rgba($color-accent-teal, 0.2) !important;
+  border-left: 3px solid $color-accent-teal !important;
+}
+
+.highlighted-glyph {
+  background-color: $color-accent-teal;
+  width: 5px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+.line-indicator {
+  font-size: 12px;
+  color: $color-accent-teal;
+  margin-left: 12px;
+  padding: 2px 8px;
+  background-color: rgba($color-accent-teal, 0.15);
+  border-radius: $border-radius-sm;
+  font-family: $font-family-mono;
+}
+
+// ==========================================
+// MODAL STYLES
+// ==========================================
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  backdrop-filter: blur(2px);
+}
+
+.modal-container {
+  background-color: $color-bg-tertiary;
+  border-radius: $border-radius-xl;
+  padding: 24px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+  border: 1px solid $color-border-light;
+  animation: modalSlideIn 0.2s ease-out;
+
+  &.modal-large {
+    max-width: 600px;
+    max-height: 85vh;
+  }
+
+  &.modal-diff {
+    max-width: 800px;
+    max-height: 90vh;
+  }
+
+  &.modal-loading {
+    max-width: 400px;
+    text-align: center;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  @include flex-between;
+  margin-bottom: 20px;
+
+  h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: $color-text-primary;
+    margin: 0;
+  }
+}
+
+.modal-close {
+  @include flex-center;
+  @include button-reset;
+  color: $color-text-muted;
+  font-size: 28px;
+  width: 32px;
+  height: 32px;
+  border-radius: $border-radius-md;
+  transition: all $transition-normal;
+
+  &:hover {
+    color: $color-text-primary;
+    background-color: $color-bg-hover;
+  }
+}
+
+.modal-element-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 14px;
+  background-color: $color-bg-primary;
+  border-radius: $border-radius-lg;
+  border: 1px solid $color-border;
+}
+
+.element-tag {
+  color: #569cd6;
+  font-family: $font-family-mono;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.element-class {
+  color: $color-accent-teal;
+  font-family: $font-family-mono;
+  font-size: 14px;
+}
+
+.element-id {
+  color: $color-accent-orange;
+  font-family: $font-family-mono;
+  font-size: 14px;
+}
+
+.element-line {
+  color: $color-accent-teal;
+  font-family: $font-family-mono;
+  font-size: 12px;
+  background-color: rgba($color-accent-teal, 0.15);
+  padding: 2px 8px;
+  border-radius: $border-radius-sm;
+  margin-left: auto;
+}
+
+// Modal sections
+.modal-section {
+  margin-bottom: 20px;
+
+  &-header {
+    @include flex-between;
+    margin-bottom: 8px;
+  }
+
+  &-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.toggle-btn {
+  @include button-reset;
+  color: $color-accent-blue;
+  font-size: 12px;
+  padding: 2px 6px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Code preview
+.code-preview {
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg;
+  padding: 12px;
+  overflow-x: auto;
+  max-height: 150px;
+  overflow-y: auto;
+
+  code {
+    font-family: $font-family-mono;
+    font-size: 12px;
+    color: #d4d4d4;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}
+
+// Styles grid
+.styles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg;
+  padding: 12px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.style-item {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  font-family: $font-family-mono;
+}
+
+.style-prop {
+  color: #9cdcfe;
+}
+
+.style-value {
+  color: $color-accent-orange;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Prompt input
+.prompt-input {
+  width: 100%;
+  padding: 14px;
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-lg;
+  color: $color-text-primary;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  font-family: inherit;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+  transition: border-color $transition-normal;
+
+  &:focus {
+    outline: none;
+    border-color: $color-border-focus;
+    box-shadow: 0 0 0 2px rgba($color-border-focus, 0.25);
+  }
+
+  &::placeholder {
+    color: $color-text-dim;
+  }
+}
+
+// Modal actions
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-secondary {
+  padding: 12px 24px;
+  background-color: transparent;
+  color: $color-text-secondary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-bg-hover;
+    border-color: $color-border-light;
+  }
+}
+
+.btn-primary {
+  padding: 12px 24px;
+  background-color: $color-accent-blue;
+  color: white;
+  border: none;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-accent-blue-hover;
+  }
+
+  &:disabled {
+    background-color: $color-bg-hover;
+    color: $color-text-dim;
+    cursor: not-allowed;
+  }
+}
+
+// ==========================================
+// API KEY SECTION
+// ==========================================
+.api-key-section {
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-lg;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.api-key-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: $color-text-primary;
+}
+
+.api-key-icon {
+  font-size: 18px;
+}
+
+.api-key-description {
+  font-size: 13px;
+  color: $color-text-muted;
+  margin-bottom: 12px;
+
+  a {
+    color: $color-accent-blue;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.api-key-input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.api-key-input {
+  flex: 1;
+  padding: 10px 12px;
+  background-color: $color-bg-tertiary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-md;
+  color: $color-text-primary;
+  font-size: 14px;
+
+  &:focus {
+    outline: none;
+    border-color: $color-border-focus;
+  }
+}
+
+// ==========================================
+// ERROR MESSAGE
+// ==========================================
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: rgba($color-accent-red, 0.1);
+  border: 1px solid rgba($color-accent-red, 0.3);
+  border-radius: $border-radius-lg;
+  margin-bottom: 16px;
+  color: $color-accent-red-light;
+  font-size: 14px;
+}
+
+.error-icon {
+  font-size: 16px;
+}
+
+// ==========================================
+// LOADING STATE
+// ==========================================
+.loading-content {
+  padding: 40px 20px;
+
+  h3 {
+    margin: 20px 0 10px;
+    color: $color-text-primary;
+  }
+
+  p {
+    color: $color-text-muted;
+    font-size: 14px;
+  }
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid $color-border;
+  border-top-color: $color-accent-blue;
+  border-radius: 50%;
+  margin: 0 auto;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-prompt {
+  color: $color-accent-teal;
+  font-style: italic;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+// ==========================================
+// DIFF VIEWER
+// ==========================================
+.diff-viewer {
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
+}
+
+.diff-header {
+  @include flex-between;
+  padding: 12px 16px;
+  background-color: $color-bg-secondary;
+  border-radius: $border-radius-lg $border-radius-lg 0 0;
+  border: 1px solid $color-border;
+  border-bottom: none;
+}
+
+.diff-title {
+  font-weight: 600;
+  color: $color-text-primary;
+}
+
+.diff-stats {
+  font-size: 12px;
+  color: $color-text-muted;
+}
+
+.diff-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-top: none;
+  border-radius: 0 0 $border-radius-lg $border-radius-lg;
+  font-family: $font-family-mono;
+  font-size: 12px;
+  max-height: 400px;
+}
+
+.diff-line {
+  display: flex;
+  align-items: flex-start;
+  padding: 1px 0;
+  min-height: 20px;
+
+  &-num {
+    width: 40px;
+    text-align: right;
+    padding-right: 8px;
+    color: $color-border-light;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  &-prefix {
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+    font-weight: bold;
+  }
+
+  &-content {
+    flex: 1;
+    white-space: pre-wrap;
+    word-break: break-all;
+    padding-right: 12px;
+  }
+}
+
+.diff-unchanged {
+  color: #d4d4d4;
+}
+
+.diff-added {
+  background-color: rgba($color-accent-teal, 0.15);
+  color: $color-accent-teal;
+
+  .diff-line-prefix {
+    color: $color-accent-teal;
+  }
+}
+
+.diff-removed {
+  background-color: rgba($color-accent-red, 0.15);
+  color: $color-accent-red-light;
+  text-decoration: line-through;
+
+  .diff-line-prefix {
+    color: $color-accent-red;
+  }
+}
+
+.diff-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-accept {
+  padding: 12px 24px;
+  background-color: $color-accent-green;
+  color: white;
+  border: none;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: $color-accent-green-hover;
+  }
+}
+
+.btn-reject {
+  padding: 12px 24px;
+  background-color: transparent;
+  color: $color-accent-red-light;
+  border: 1px solid $color-accent-red-light;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: rgba($color-accent-red-light, 0.1);
+  }
+}
+
+// Prompt display in diff view
+.prompt-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background-color: $color-bg-primary;
+  border-radius: $border-radius-lg;
+  margin-bottom: 16px;
+}
+
+.prompt-label {
+  color: $color-text-muted;
+  font-size: 13px;
+}
+
+.prompt-text {
+  color: $color-accent-teal;
+  font-style: italic;
+}
+
+// ==========================================
+// TOAST NOTIFICATIONS
+// ==========================================
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  min-width: 320px;
+  max-width: 480px;
+  background-color: $color-bg-tertiary;
+  border-radius: $border-radius-xl;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border: 1px solid $color-border-light;
+  overflow: hidden;
+  animation: toastSlideIn 0.3s ease-out;
+  z-index: 10000;
+
+  &-success {
+    border-left: 4px solid $color-accent-green;
+  }
+
+  &-error {
+    border-left: 4px solid $color-accent-red;
+  }
+
+  &-info {
+    border-left: 4px solid $color-accent-blue;
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.toast-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.toast-message {
+  flex: 1;
+  color: $color-text-primary;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.toast-undo-btn {
+  padding: 8px 16px;
+  background-color: $color-accent-blue;
+  color: white;
+  border: none;
+  border-radius: $border-radius-md;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all $transition-normal;
+  flex-shrink: 0;
+
+  &:hover {
+    background-color: $color-accent-blue-hover;
+  }
+}
+
+.toast-close-btn {
+  @include flex-center;
+  @include button-reset;
+  color: $color-text-muted;
+  font-size: 20px;
+  width: 28px;
+  height: 28px;
+  border-radius: $border-radius-sm;
+  transition: all $transition-normal;
+  flex-shrink: 0;
+
+  &:hover {
+    color: $color-text-primary;
+    background-color: $color-bg-hover;
+  }
+}
+
+.toast-progress-bar {
+  height: 3px;
+  background-color: $color-bg-primary;
+}
+
+.toast-progress {
+  height: 100%;
+  transition: width 0.1s linear;
+
+  .toast-success & {
+    background-color: $color-accent-green;
+  }
+
+  .toast-error & {
+    background-color: $color-accent-red;
+  }
+
+  .toast-info & {
+    background-color: $color-accent-blue;
+  }
+}
+
+// ==========================================
+// FOLDER TREE STYLES (Enhanced)
+// ==========================================
+.tree-node {
+  user-select: none;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color $transition-fast;
+  position: relative;
+  gap: 6px;
+
+  &:hover {
+    background-color: #2a2d2e;
+
+    .file-delete-btn {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background-color: $color-bg-active;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background-color: $color-accent-blue;
+    }
+  }
+}
+
+.folder-item {
+  font-weight: 500;
+
+  .file-name {
+    color: $color-text-primary;
+  }
+}
+
+.tree-expand-icon {
+  font-size: 10px;
+  width: 16px;
+  color: $color-text-muted;
+  flex-shrink: 0;
+}
+
+.tree-children {
+  // Children are indented via inline padding
+}
+
+// ==========================================
+// CONTEXT MENU
+// ==========================================
+.context-menu {
+  position: fixed;
+  z-index: 10000;
+  background-color: $color-bg-tertiary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-md;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  padding: 6px 0;
+  min-width: 160px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 16px;
+    background: none;
+    border: none;
+    color: $color-text-secondary;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color $transition-fast;
+
+    &:hover {
+      background-color: $color-bg-hover;
+      color: $color-text-primary;
+    }
+  }
+
+  &-divider {
+    height: 1px;
+    background-color: $color-border;
+    margin: 6px 0;
+  }
+}
+
+// ==========================================
+// NEW FILE FORM ENHANCEMENTS
+// ==========================================
+.new-file-type {
+  font-size: 12px;
+  color: $color-text-muted;
+  margin-bottom: 8px;
+}
+
+.create-in-path {
+  color: $color-accent-teal;
+  font-family: $font-family-mono;
+}
+
+// ==========================================
+// CSS RULES PREVIEW
+// ==========================================
+.css-rules-preview {
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.css-rule-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.css-rule-file {
+  color: $color-text-muted;
+  font-size: 11px;
+  background-color: $color-bg-tertiary;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.css-rule-selector {
+  color: $color-accent-teal;
+  font-family: $font-family-mono;
+  font-weight: 500;
+}
+
+.css-rules-more {
+  font-size: 11px;
+  color: $color-text-muted;
+  font-style: italic;
+}
+
+.element-css-count {
+  color: $color-accent-purple;
+  font-size: 12px;
+  background-color: rgba($color-accent-purple, 0.15);
+  padding: 2px 8px;
+  border-radius: $border-radius-sm;
+  font-family: $font-family-mono;
+}
+
+// ==========================================
+// EDIT MODE TOGGLE
+// ==========================================
+.edit-mode-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background-color: $color-bg-hover;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-md;
+  color: $color-text-secondary;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all $transition-normal;
+
+  &:hover {
+    background-color: lighten($color-bg-hover, 5%);
+    border-color: $color-border-light;
+  }
+
+  &.active {
+    background-color: rgba($color-accent-blue, 0.2);
+    border-color: $color-accent-blue;
+    color: $color-accent-blue;
+  }
+}
+
+.mode-description {
+  font-size: 12px;
+  color: $color-text-muted;
+  line-height: 1.4;
+}
+
+// ==========================================
+// LOADING INFO
+// ==========================================
+.loading-info {
+  font-size: 12px;
+  color: $color-accent-teal;
+  margin-top: 4px;
+}
+
+// ==========================================
+// IMAGE HANDLING INDICATOR
+// ==========================================
+.image-count-badge {
+  background-color: rgba($color-accent-orange, 0.2);
+  color: $color-accent-orange;
+  padding: 2px 8px;
+  border-radius: $border-radius-sm;
+  font-size: 11px;
+  font-family: $font-family-mono;
+}
+
+// ==========================================
+// FOLDER ICONS
+// ==========================================
+.folder-open-icon {
+  color: #e8a838;
+}
+
+.folder-closed-icon {
+  color: #dcb67a;
+}
+
+// ==========================================
+// FILE UPLOAD DRAG & DROP ZONE
+// ==========================================
+.file-tree-content {
+  &.drag-over {
+    background-color: rgba($color-accent-blue, 0.1);
+    border: 2px dashed $color-accent-blue;
+    border-radius: $border-radius-lg;
+    margin: 8px;
+  }
+}
+
+.drop-zone-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba($color-accent-blue, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed $color-accent-blue;
+  border-radius: $border-radius-lg;
+  z-index: 100;
+  pointer-events: none;
+
+  span {
+    background-color: $color-bg-tertiary;
+    padding: 16px 24px;
+    border-radius: $border-radius-lg;
+    font-size: 14px;
+    font-weight: 500;
+    color: $color-accent-blue;
+  }
+}
+
+// ==========================================
+// ANIMATIONS FOR AI EDITS
+// ==========================================
+@keyframes cssUpdatePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba($color-accent-teal, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba($color-accent-teal, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba($color-accent-teal, 0);
+  }
+}
+
+.css-updated {
+  animation: cssUpdatePulse 0.5s ease-out;
+}
+
+// ==========================================
+// ENHANCED TOOLTIP FOR ELEMENTS
+// ==========================================
+.element-tooltip {
+  position: absolute;
+  background-color: $color-bg-tertiary;
+  border: 1px solid $color-border-light;
+  border-radius: $border-radius-sm;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-family: $font-family-mono;
+  color: $color-text-primary;
+  white-space: nowrap;
+  z-index: 10000;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+  .tooltip-tag {
+    color: #569cd6;
+  }
+
+  .tooltip-class {
+    color: $color-accent-teal;
+  }
+
+  .tooltip-id {
+    color: $color-accent-orange;
+  }
+}
+
+// ==========================================
+// RESPONSIVE ADJUSTMENTS
+// ==========================================
+@media (max-width: 1200px) {
+  .file-panel {
+    width: 180px;
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout:not(.fullscreen-mode) {
+    flex-direction: column;
+    
+    .file-panel {
+      width: 100%;
+      max-width: 100%;
+      height: 150px;
+      border-bottom: 1px solid $color-border;
+    }
+
+    .divider {
+      width: 100%;
+      height: 4px;
+      cursor: row-resize;
+    }
+
+    .editor-panel,
+    .preview-panel {
+      min-height: 200px;
+    }
+  }
+}
+
+// ==========================================
+// TOKEN INFO & COUNTER STYLES
+// ==========================================
+
+// Token Info Panel (in loading modal)
+.token-info-panel {
+  margin-top: 24px;
+  background-color: $color-bg-primary;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-lg;
+  padding: 16px;
+  text-align: left;
+}
+
+.token-info-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.token-badge {
+  background-color: rgba($color-accent-teal, 0.15);
+  color: $color-accent-teal;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.token-breakdown {
+  background-color: $color-bg-tertiary;
+  border-radius: $border-radius-md;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.token-breakdown-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.token-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 12px;
+
+  &.token-total {
+    border-top: 1px solid $color-border;
+    margin-top: 8px;
+    padding-top: 8px;
+    font-weight: 600;
+  }
+}
+
+.token-label {
+  color: $color-text-secondary;
+}
+
+.token-value {
+  color: $color-text-primary;
+  font-family: $font-family-mono;
+}
+
+.token-savings {
+  text-align: center;
+}
+
+.savings-badge {
+  display: inline-block;
+  background-color: rgba($color-accent-green, 0.15);
+  color: $color-accent-green;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+// Token Estimate Preview (in prompt form)
+.token-estimate-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: $color-bg-primary;
+  border-radius: $border-radius-md;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+
+.estimate-label {
+  color: $color-text-muted;
+}
+
+.estimate-value {
+  color: $color-text-primary;
+  font-family: $font-family-mono;
+  font-weight: 500;
+}
+
+.estimate-badge {
+  background-color: rgba($color-accent-green, 0.15);
+  color: $color-accent-green;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+// Edit Type Badge
+.edit-type-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 500;
+
+  &.css {
+    background-color: rgba($color-accent-teal, 0.15);
+    color: $color-accent-teal;
+  }
+
+  &.html {
+    background-color: rgba($color-accent-orange, 0.15);
+    color: $color-accent-orange;
+  }
+}
+
+// ==========================================
+// AI EDITS COUNTER (Header)
+// ==========================================
+.edits-counter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: rgba($color-accent-purple, 0.15);
+  border-radius: $border-radius-md;
+  margin-right: 8px;
+}
+
+.edits-count {
+  font-size: 12px;
+  color: $color-accent-purple;
+  font-weight: 500;
+}
+
+.clear-edits-btn {
+  @include button-reset;
+  font-size: 11px;
+  color: $color-text-muted;
+  padding: 2px 8px;
+  border-radius: $border-radius-sm;
+  transition: all $transition-fast;
+
+  &:hover {
+    background-color: rgba($color-accent-red, 0.2);
+    color: $color-accent-red;
+  }
+}
+
+// ==========================================
+// LOADING ENHANCEMENTS
+// ==========================================
+.loading-prompt {
+  color: $color-accent-teal;
+  font-style: italic;
+  margin: 12px 0;
+  font-size: 14px;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ==========================================
+// AI OVERRIDE FILE INDICATOR
+// ==========================================
+.file-item {
+  &.system-file {
+    opacity: 0.6;
+
+    .file-name {
+      font-style: italic;
+    }
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+}
+
+// ==========================================
+// OVERRIDE SUCCESS ANIMATION
+// ==========================================
+@keyframes overrideApplied {
+  0% {
+    background-color: rgba($color-accent-green, 0.3);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.override-applied {
+  animation: overrideApplied 1s ease-out;
+}
+
+// ==========================================
+// COMPARISON: OLD VS NEW TOKEN USAGE
+// ==========================================
+.token-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.token-comparison-item {
+  background-color: $color-bg-tertiary;
+  border-radius: $border-radius-md;
+  padding: 12px;
+  text-align: center;
+
+  &.old-method {
+    border: 1px solid rgba($color-accent-red, 0.3);
+    
+    .comparison-value {
+      color: $color-accent-red-light;
+      text-decoration: line-through;
+    }
+  }
+
+  &.new-method {
+    border: 1px solid rgba($color-accent-green, 0.3);
+    
+    .comparison-value {
+      color: $color-accent-green;
+    }
+  }
+}
+
+.comparison-label {
+  font-size: 10px;
+  color: $color-text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.comparison-value {
+  font-size: 18px;
+  font-weight: 600;
+  font-family: $font-family-mono;
+}
+
+// ==========================================
+// RESPONSIVE TOKEN INFO
+// ==========================================
+@media (max-width: 500px) {
+  .token-info-panel {
+    padding: 12px;
+  }
+
+  .token-comparison {
+    grid-template-columns: 1fr;
+  }
+
+  .token-estimate-preview {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
